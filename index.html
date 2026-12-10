@@ -18,6 +18,14 @@
             0%, 100% { opacity: 1; }
             50% { opacity: 0.3; }
         }
+        @keyframes floatLeft {
+            0%, 100% { transform: translateY(0px) rotate(-12deg); }
+            50% { transform: translateY(-22px) rotate(-8deg); }
+        }
+        @keyframes floatRight {
+            0%, 100% { transform: translateY(0px) rotate(12deg) scaleX(-1); }
+            50% { transform: translateY(-22px) rotate(8deg) scaleX(-1); }
+        }
         body {
             background: radial-gradient(circle at top, #1f242d 0%, #0d0f12 100%);
             color: #e4e6eb;
@@ -29,7 +37,19 @@
             min-height: 100vh;
             box-sizing: border-box;
         }
+        .floating-weapon {
+            position: fixed;
+            width: 260px;
+            opacity: 0.25;
+            pointer-events: none;
+            z-index: 0;
+            filter: drop-shadow(0 15px 25px rgba(0, 0, 0, 0.8));
+        }
+        .weapon-left { top: 22%; left: 3%; animation: floatLeft 6s ease-in-out infinite; }
+        .weapon-right { bottom: 18%; right: 3%; animation: floatRight 7s ease-in-out infinite; }
         .container {
+            position: relative;
+            z-index: 1;
             max-width: 760px;
             width: 100%;
             background-color: rgba(28, 31, 36, 0.92);
@@ -107,29 +127,33 @@
         .wip-caption { padding: 8px 12px; font-size: 0.85em; color: #9ca3af; }
         .screenshots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 15px; }
         .screenshots img { width: 100%; height: 175px; object-fit: cover; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.1); transition: transform 0.3s ease, border-color 0.3s ease; }
-        .screenshots img:nth-child(5) { grid-column: span 2; height: 240px; }
+        .screenshots img.wide-shot { grid-column: span 2; height: 240px; }
         .screenshots img:hover { transform: scale(1.02); border-color: #ff6b2b; }
         .download-section { margin-top: 35px; padding-top: 25px; border-top: 1px solid rgba(255, 255, 255, 0.08); display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
         .download-btn { display: inline-block; padding: 16px 36px; background: linear-gradient(135deg, #ff6b2b 0%, #e04819 100%); color: #ffffff; text-decoration: none; font-weight: bold; font-size: 1.1em; border-radius: 10px; transition: transform 0.2s ease, filter 0.2s ease; animation: pulseGlow 2.2s infinite; }
         .download-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
         .file-info { font-size: 0.9em; color: #8a8d91; }
+        @media (max-width: 1250px) { .floating-weapon { display: none; } }
         @media (max-width: 600px) {
             .screenshots, .wip-gallery { grid-template-columns: 1fr; }
-            .screenshots img:nth-child(5) { grid-column: span 1; height: 180px; }
+            .screenshots img.wide-shot { grid-column: span 1; height: 180px; }
             .content { padding: 25px 20px; }
             h1 { font-size: 2em; }
         }
     </style>
 </head>
 <body>
+    <img src="gun1.png" alt="" class="floating-weapon weapon-left">
+    <img src="gun2.png" alt="" class="floating-weapon weapon-right">
+
     <div class="container">
-        <img src="banner.jpg" alt="Обложка FileWar" class="banner">
+        <img src="banner.jpg" alt="Обложка" class="banner">
         <div class="content">
             <div class="dev-warning">
-                <strong>⚠️ Ранняя версия разработки (Pre-Alpha)</strong>
-                Проект FileWar находится на ранней стадии и очень сырой. Разработка идет медленно, поэтому в игре возможны баги, недоработки и отсутствие части контента.
+                <strong>⚠️ Ранняя версия (Pre-Alpha)</strong>
+                Проект сырой, разработка идет медленно — возможны баги и недоработки.
             </div>
-            <span class="badge">ВЕРСИЯ 0.1 • PC (WINDOWS)</span>
+            <span class="badge">ВЕРСИЯ 0.1 • PC</span>
             <h1>FileWar</h1>
 
             <div class="tabs-nav">
@@ -140,83 +164,75 @@
             </div>
 
             <div id="tab-about" class="tab-panel active">
-                <p>Добро пожаловать на официальную страницу FileWar! Здесь находится краткое описание сеттинга, ключевых механик и атмосферы проекта.</p>
-                <h2>Особенности игры</h2>
+                <p>Официальная страница FileWar. Здесь собрано описание механик и текущего прогресса.</p>
+                <h2>Особенности</h2>
                 <ul>
-                    <li>Проработанная физика и модульная система транспорта</li>
-                    <li>Механика бронирования и повреждений техники</li>
-                    <li>Полная поддержка клавиатуры и мыши</li>
+                    <li>Физика и модульная система транспорта</li>
+                    <li>Механика бронирования и повреждений</li>
                 </ul>
             </div>
 
             <div id="tab-goal" class="tab-panel">
-                <h2>В чем суть и цель FileWar</h2>
+                <h2>Цель FileWar</h2>
                 <div class="info-card">
-                    <p>Главная задача игрока — выживать, собирать и модернизировать технику из доступных модулей, учитывая вес, броню и уязвимые узлы.</p>
-                    <ul>
-                        <li>Исследуйте локации и тестируйте поведение машин в разных условиях</li>
-                        <li>Подбирайте конфигурацию брони и модулей под свой стиль игры</li>
-                    </ul>
+                    <p>Собирайте и улучшайте технику из модулей, учитывая вес, броню и уязвимые узлы.</p>
                 </div>
             </div>
-
             <div id="tab-dev" class="tab-panel">
                 <h2>Сейчас в разработке</h2>
                 <div class="roadmap-box">
                     <div class="roadmap-item">
                         <span class="status-tag status-wip">В работе</span>
-                        <div class="roadmap-text">Базовая физика транспорта, бронирование транспорта и его модульность.</div>
-                    </div>
-                    <div class="roadmap-item">
-                        <span class="status-tag status-plan">Продумывается</span>
-                        <div class="roadmap-text">Система повреждений, новые локации и логика поведения противников.</div>
+                        <div class="roadmap-text">Физика, бронирование и модульность транспорта.</div>
                     </div>
                     <div class="roadmap-item">
                         <span class="status-tag status-plan">В планах</span>
-                        <div class="roadmap-text">Звуковое оформление, главное меню и оптимизация графики.</div>
+                        <div class="roadmap-text">Новые локации, звуки и оптимизация.</div>
                     </div>
-                    <div class="wip-gallery">
-                        <div class="wip-card">
-                            <img src="wip1.jpg" alt="Наработка 1">
-                            <div class="wip-caption">Тест модулей и бронирования</div>
-                        </div>
-                        <div class="wip-card">
-                            <img src="wip2.jpg" alt="Наработка 2">
-                            <div class="wip-caption">Прототип новой локации в редакторе</div>
-                        </div>
-                    </div>
+                    <div class="wip-gallery" id="wip-container"></div>
                 </div>
             </div>
 
             <div id="tab-team" class="tab-panel">
-                <h2>О нас и разработке</h2>
+                <h2>О нас</h2>
                 <div class="info-card">
-                    <p>FileWar создается силами независимого энтузиаста в свободное время без бюджета и издателей.</p>
-                    <p>Проект делается для души и отработки сложных механик физики и техники. Любая обратная связь помогает двигать игру вперед.</p>
+                    <p>Независимый проект, создаваемый энтузиастом для отработки сложных игровых механик.</p>
                 </div>
             </div>
 
             <h2>Скриншоты</h2>
-            <div class="screenshots">
-                <img src="screen1.jpg" alt="Скриншот 1">
-                <img src="screen2.jpg" alt="Скриншот 2">
-                <img src="screen3.jpg" alt="Скриншот 3">
-                <img src="screen4.jpg" alt="Скриншот 4">
-                <img src="screen5.jpg" alt="Скриншот 5">
-            </div>
+            <div class="screenshots" id="screens-container"></div>
 
             <div class="download-section">
-                <a href="ССЫЛКА_НА_АРХИВ_С_ИГРОЙ" class="download-btn" target="_blank">Скачать билд (.zip)</a>
-                <span class="file-info">Размер: ~250 МБ • Тестовая сборка</span>
+                <a href="ССЫЛКА_НА_АРХИВ" class="download-btn" target="_blank">Скачать (.zip)</a>
+                <span class="file-info">Тестовая сборка</span>
             </div>
         </div>
     </div>
 
     <script>
-        function openTab(evt, tabId) {
+        const mainScreens = ["screen1.jpg", "screen2.jpg", "screen3.jpg", "screen4.jpg", "screen5.jpg"];
+        const wipItems = [
+            { img: "wip1.jpg", text: "Тест модулей и брони" },
+            { img: "wip2.jpg", text: "Прототип локации" }
+        ];
+
+        const scBox = document.getElementById('screens-container');
+        mainScreens.forEach(src => { scBox.innerHTML += `<img src="${src}" alt="">`; });
+        if (mainScreens.length % 2 !== 0 && scBox.lastElementChild) {
+            scBox.lastElementChild.style.gridColumn = "span 2";
+            scBox.lastElementChild.style.height = "240px";
+        }
+
+        const wipBox = document.getElementById('wip-container');
+        wipItems.forEach(item => {
+            wipBox.innerHTML += `<div class="wip-card"><img src="${item.img}" alt=""><div class="wip-caption">${item.text}</div></div>`;
+        });
+
+        function openTab(evt, id) {
             document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            document.getElementById(tabId).classList.add('active');
+            document.getElementById(id).classList.add('active');
             evt.currentTarget.classList.add('active');
         }
     </script>
