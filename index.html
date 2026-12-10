@@ -5,113 +5,48 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FileWar</title>
     <style>
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(25px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes pulseGlow {
-            0% { box-shadow: 0 0 0 0 rgba(255, 107, 43, 0.5); }
-            70% { box-shadow: 0 0 0 14px rgba(255, 107, 43, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(255, 107, 43, 0); }
-        }
-        @keyframes blinkDot {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.3; }
-        }
-        @keyframes floatLeft {
-            0%, 100% { transform: translateY(0px) rotate(-12deg); }
-            50% { transform: translateY(-22px) rotate(-8deg); }
-        }
-        @keyframes floatRight {
-            0%, 100% { transform: translateY(0px) rotate(12deg) scaleX(-1); }
-            50% { transform: translateY(-22px) rotate(8deg) scaleX(-1); }
-        }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(25px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulseGlow { 0% { box-shadow: 0 0 0 0 rgba(255, 107, 43, 0.5); } 70% { box-shadow: 0 0 0 14px rgba(255, 107, 43, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 107, 43, 0); } }
+        @keyframes blinkDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+        @keyframes floatLeft { 0%, 100% { transform: translateY(0px) rotate(-12deg); } 50% { transform: translateY(-22px) rotate(-8deg); } }
+        @keyframes floatRight { 0%, 100% { transform: translateY(0px) rotate(12deg) scaleX(-1); } 50% { transform: translateY(-22px) rotate(8deg) scaleX(-1); } }
+        @keyframes shine { 0%, 70% { left: -100%; } 100% { left: 200%; } }
         body {
             background: radial-gradient(circle at top, #1f242d 0%, #0d0f12 100%);
-            color: #e4e6eb;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-            padding: 40px 20px;
-            display: flex;
-            justify-content: center;
-            min-height: 100vh;
-            box-sizing: border-box;
+            color: #e4e6eb; font-family: 'Segoe UI', Tahoma, sans-serif;
+            margin: 0; padding: 40px 20px; display: flex; justify-content: center; min-height: 100vh; box-sizing: border-box;
         }
-        .floating-weapon {
-            position: fixed;
-            width: 260px;
-            opacity: 0.25;
-            pointer-events: none;
-            z-index: 0;
-            filter: drop-shadow(0 15px 25px rgba(0, 0, 0, 0.8));
+        body::before {
+            content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+            background-image: linear-gradient(rgba(255, 107, 43, 0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 107, 43, 0.04) 1px, transparent 1px);
+            background-size: 40px 40px;
         }
+        .floating-weapon { position: fixed; width: 260px; opacity: 0.25; pointer-events: none; z-index: 0; filter: drop-shadow(0 15px 25px rgba(0, 0, 0, 0.8)); }
         .weapon-left { top: 22%; left: 3%; animation: floatLeft 6s ease-in-out infinite; }
         .weapon-right { bottom: 18%; right: 3%; animation: floatRight 7s ease-in-out infinite; }
         .container {
-            position: relative;
-            z-index: 1;
-            max-width: 760px;
-            width: 100%;
-            background-color: rgba(28, 31, 36, 0.92);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 16px;
-            overflow: hidden;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+            position: relative; z-index: 1; max-width: 760px; width: 100%;
+            background-color: rgba(28, 31, 36, 0.92); border: 1px solid rgba(255, 107, 43, 0.25);
+            border-radius: 16px; overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 25px rgba(255, 107, 43, 0.12);
             animation: fadeUp 0.7s ease-out;
         }
         .banner { width: 100%; height: 260px; object-fit: cover; display: block; border-bottom: 2px solid #ff6b2b; }
         .content { padding: 35px 40px 45px; }
-        .dev-warning {
-            background-color: rgba(245, 158, 11, 0.12);
-            border: 1px solid rgba(245, 158, 11, 0.45);
-            border-left: 4px solid #f59e0b;
-            color: #fcd34d;
-            padding: 14px 18px;
-            border-radius: 8px;
-            margin-bottom: 24px;
-            font-size: 0.95em;
-            line-height: 1.5;
-        }
+        .dev-warning { background-color: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.45); border-left: 4px solid #f59e0b; color: #fcd34d; padding: 14px 18px; border-radius: 8px; margin-bottom: 24px; font-size: 0.95em; line-height: 1.5; }
         .dev-warning strong { color: #fbbf24; display: block; margin-bottom: 4px; font-size: 1.02em; }
-        .badge {
-            display: inline-block;
-            background-color: rgba(255, 107, 43, 0.15);
-            color: #ff6b2b;
-            border: 1px solid rgba(255, 107, 43, 0.4);
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.85em;
-            font-weight: bold;
-            margin-bottom: 12px;
-        }
+        .badge { display: inline-block; background-color: rgba(255, 107, 43, 0.15); color: #ff6b2b; border: 1px solid rgba(255, 107, 43, 0.4); padding: 4px 12px; border-radius: 20px; font-size: 0.85em; font-weight: bold; margin-bottom: 12px; }
         h1 { margin: 0 0 15px 0; font-size: 2.5em; color: #ffffff; }
         h2 { color: #ffffff; font-size: 1.3em; margin-top: 28px; margin-bottom: 15px; border-left: 4px solid #ff6b2b; padding-left: 12px; }
         p, li { line-height: 1.65; color: #b0b3b8; font-size: 1.05em; }
-        ul { padding-left: 20px; }
-        li { margin-bottom: 8px; }
+        ul { padding-left: 20px; } li { margin-bottom: 8px; }
         .tabs-nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 25px 0 20px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 12px; }
-        .tab-btn {
-            background-color: rgba(255, 255, 255, 0.05);
-            color: #b0b3b8;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            padding: 8px 16px;
-            border-radius: 8px;
-            font-size: 0.95em;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
+        .tab-btn { background-color: rgba(255, 255, 255, 0.05); color: #b0b3b8; border: 1px solid rgba(255, 255, 255, 0.08); padding: 8px 16px; border-radius: 8px; font-size: 0.95em; font-weight: bold; cursor: pointer; transition: all 0.2s ease; }
         .tab-btn:hover { background-color: rgba(255, 255, 255, 0.1); color: #ffffff; }
         .tab-btn.active { background-color: #ff6b2b; color: #ffffff; border-color: #ff6b2b; }
         .tab-panel { display: none; animation: fadeUp 0.35s ease-out; }
         .tab-panel.active { display: block; }
-        .roadmap-box, .info-card {
-            background-color: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 12px;
-            padding: 18px 20px;
-            margin-top: 15px;
-        }
+        .roadmap-box, .info-card { background-color: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 18px 20px; margin-top: 15px; }
         .roadmap-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
         .roadmap-item:last-child { border-bottom: none; padding-bottom: 0; }
         .roadmap-item:first-child { padding-top: 0; }
@@ -126,20 +61,15 @@
         .wip-card img:hover { transform: scale(1.04); }
         .wip-caption { padding: 8px 12px; font-size: 0.85em; color: #9ca3af; }
         .screenshots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 15px; }
-        .screenshots img { width: 100%; height: 175px; object-fit: cover; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.1); transition: transform 0.3s ease, border-color 0.3s ease; }
-        .screenshots img.wide-shot { grid-column: span 2; height: 240px; }
-        .screenshots img:hover { transform: scale(1.02); border-color: #ff6b2b; }
+        .screenshots img { width: 100%; height: 175px; object-fit: cover; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.1); transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease; }
+        .screenshots img:hover { transform: translateY(-4px) scale(1.02); border-color: #ff6b2b; box-shadow: 0 10px 25px rgba(255, 107, 43, 0.25); }
         .download-section { margin-top: 35px; padding-top: 25px; border-top: 1px solid rgba(255, 255, 255, 0.08); display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
-        .download-btn { display: inline-block; padding: 16px 36px; background: linear-gradient(135deg, #ff6b2b 0%, #e04819 100%); color: #ffffff; text-decoration: none; font-weight: bold; font-size: 1.1em; border-radius: 10px; transition: transform 0.2s ease, filter 0.2s ease; animation: pulseGlow 2.2s infinite; }
+        .download-btn { position: relative; overflow: hidden; display: inline-block; padding: 16px 36px; background: linear-gradient(135deg, #ff6b2b 0%, #e04819 100%); color: #ffffff; text-decoration: none; font-weight: bold; font-size: 1.1em; border-radius: 10px; transition: transform 0.2s ease, filter 0.2s ease; animation: pulseGlow 2.2s infinite; }
+        .download-btn::after { content: ""; position: absolute; top: 0; left: -100%; width: 50%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent); transform: skewX(-25deg); animation: shine 3.5s infinite; }
         .download-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
         .file-info { font-size: 0.9em; color: #8a8d91; }
         @media (max-width: 1250px) { .floating-weapon { display: none; } }
-        @media (max-width: 600px) {
-            .screenshots, .wip-gallery { grid-template-columns: 1fr; }
-            .screenshots img.wide-shot { grid-column: span 1; height: 180px; }
-            .content { padding: 25px 20px; }
-            h1 { font-size: 2em; }
-        }
+        @media (max-width: 600px) { .screenshots, .wip-gallery { grid-template-columns: 1fr; } .content { padding: 25px 20px; } h1 { font-size: 2em; } }
     </style>
 </head>
 <body>
@@ -147,13 +77,13 @@
     <img src="gun2.png" alt="" class="floating-weapon weapon-right">
 
     <div class="container">
-        <img src="banner.jpg" alt="Обложка" class="banner">
+        <img src="banner.jpg" alt="Обложка FileWar" class="banner">
         <div class="content">
             <div class="dev-warning">
-                <strong>⚠️ Ранняя версия (Pre-Alpha)</strong>
-                Проект сырой, разработка идет медленно — возможны баги и недоработки.
+                <strong>⚠️ Ранняя версия разработки (Pre-Alpha)</strong>
+                Проект FileWar находится на ранней стадии и еще очень сырой. Разработка идет медленно, поэтому в игре возможны баги, недоработки и отсутствие части контента.
             </div>
-            <span class="badge">ВЕРСИЯ 0.1 • PC</span>
+            <span class="badge">ВЕРСИЯ 1.3.5 • PC (WINDOWS)</span>
             <h1>FileWar</h1>
 
             <div class="tabs-nav">
@@ -164,30 +94,33 @@
             </div>
 
             <div id="tab-about" class="tab-panel active">
-                <p>Официальная страница FileWar. Здесь собрано описание механик и текущего прогресса.</p>
+                <p>Официальная страница FileWar. Это фановый проект-песочница, который мы делаем на чистом энтузиазме с бюджетом в одну чашку кофе в день.</p>
+                <p>Игра не претендует на строгий реализм и не связана с реальной политикой или странами. Вся техника в проекте — вымышленные концепты по мотивам известных машин (например, модель БТР лишь визуально вдохновлена M113, но не является его точной копией).</p>
                 <h2>Особенности</h2>
                 <ul>
-                    <li>Физика и модульная система транспорта</li>
-                    <li>Механика бронирования и повреждений</li>
+                    <li>Разнообразный геймплей в формате открытой песочницы</li>
+                    <li>Авторские 3D-модели вымышленной техники и окружения, которые мы делаем сами</li>
+                    <li>Скрипты и код пишутся при помощи ИИ, а вся остальная сборка и идеи — полностью наши</li>
                 </ul>
             </div>
 
             <div id="tab-goal" class="tab-panel">
                 <h2>Цель FileWar</h2>
                 <div class="info-card">
-                    <p>Собирайте и улучшайте технику из модулей, учитывая вес, броню и уязвимые узлы.</p>
+                    <p>FileWar — это свободная песочница для веселья и экспериментов. Здесь можно свободно кататься, тестировать технику, устраивать заварушки и развлекаться без жестких рамок и ограничений.</p>
                 </div>
             </div>
+
             <div id="tab-dev" class="tab-panel">
                 <h2>Сейчас в разработке</h2>
                 <div class="roadmap-box">
                     <div class="roadmap-item">
                         <span class="status-tag status-wip">В работе</span>
-                        <div class="roadmap-text">Физика, бронирование и модульность транспорта.</div>
+                        <div class="roadmap-text">Физика, система бронирования и модульность транспорта (активно пилим это прямо сейчас).</div>
                     </div>
                     <div class="roadmap-item">
                         <span class="status-tag status-plan">В планах</span>
-                        <div class="roadmap-text">Новые локации, звуки и оптимизация.</div>
+                        <div class="roadmap-text">Новые локации, звуковое сопровождение, оптимизация и расширение парка техники.</div>
                     </div>
                     <div class="wip-gallery" id="wip-container"></div>
                 </div>
@@ -196,7 +129,8 @@
             <div id="tab-team" class="tab-panel">
                 <h2>О нас</h2>
                 <div class="info-card">
-                    <p>Независимый проект, создаваемый энтузиастом для отработки сложных игровых механик.</p>
+                    <p>Независимый проект, создаваемый двумя энтузиастами — мной и моим другом — с бюджетом в одну чашку кофе в день.</p>
+                    <p>Делаем игру после уроков в свободное время. Если проект зайдет игрокам и станет хоть немного известным, в будущем планируем доработать его и выйти в Steam.</p>
                 </div>
             </div>
 
@@ -204,8 +138,8 @@
             <div class="screenshots" id="screens-container"></div>
 
             <div class="download-section">
-                <a href="ССЫЛКА_НА_АРХИВ" class="download-btn" target="_blank">Скачать (.zip)</a>
-                <span class="file-info">Тестовая сборка</span>
+                <a href="https://drive.google.com/drive/folders/10lbqm5P8RVKw3DwhbM5Up8gs0LkAzVHf" class="download-btn" target="_blank">Скачать билд (Google Диск)</a>
+                <span class="file-info">Версия 1.3.5 • Запуск через My project.exe</span>
             </div>
         </div>
     </div>
@@ -213,8 +147,8 @@
     <script>
         const mainScreens = ["screen1.jpg", "screen2.jpg", "screen3.jpg", "screen4.jpg", "screen5.jpg"];
         const wipItems = [
-            { img: "wip1.jpg", text: "Тест модулей и брони" },
-            { img: "wip2.jpg", text: "Прототип локации" }
+            { img: "wip1.jpg", text: "В разработке: прототип по мотивам M113" },
+            { img: "wip2.jpg", text: "В разработке: прототип по мотивам M113" }
         ];
 
         const scBox = document.getElementById('screens-container');
