@@ -1,174 +1,332 @@
 <!DOCTYPE html>
 <html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FileWar</title>
-    <style>
-        @keyframes fadeUp { from { opacity: 0; transform: translateY(25px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes pulseGlow { 0% { box-shadow: 0 0 0 0 rgba(255, 107, 43, 0.5); } 70% { box-shadow: 0 0 0 14px rgba(255, 107, 43, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 107, 43, 0); } }
-        @keyframes blinkDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-        @keyframes floatLeft { 0%, 100% { transform: translateY(0px) rotate(-12deg); } 50% { transform: translateY(-22px) rotate(-8deg); } }
-        @keyframes floatRight { 0%, 100% { transform: translateY(0px) rotate(12deg) scaleX(-1); } 50% { transform: translateY(-22px) rotate(8deg) scaleX(-1); } }
-        @keyframes shine { 0%, 70% { left: -100%; } 100% { left: 200%; } }
-        body {
-            background: radial-gradient(circle at top, #1f242d 0%, #0d0f12 100%);
-            color: #e4e6eb; font-family: 'Segoe UI', Tahoma, sans-serif;
-            margin: 0; padding: 40px 20px; display: flex; justify-content: center; min-height: 100vh; box-sizing: border-box;
-        }
-        body::before {
-            content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
-            background-image: linear-gradient(rgba(255, 107, 43, 0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 107, 43, 0.04) 1px, transparent 1px);
-            background-size: 40px 40px;
-        }
-        .floating-weapon { position: fixed; width: 260px; opacity: 0.25; pointer-events: none; z-index: 0; filter: drop-shadow(0 15px 25px rgba(0, 0, 0, 0.8)); }
-        .weapon-left { top: 22%; left: 3%; animation: floatLeft 6s ease-in-out infinite; }
-        .weapon-right { bottom: 18%; right: 3%; animation: floatRight 7s ease-in-out infinite; }
-        .container {
-            position: relative; z-index: 1; max-width: 760px; width: 100%;
-            background-color: rgba(28, 31, 36, 0.92); border: 1px solid rgba(255, 107, 43, 0.25);
-            border-radius: 16px; overflow: hidden;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 25px rgba(255, 107, 43, 0.12);
-            animation: fadeUp 0.7s ease-out;
-        }
-        .banner { width: 100%; height: 260px; object-fit: cover; display: block; border-bottom: 2px solid #ff6b2b; }
-        .content { padding: 35px 40px 45px; }
-        .dev-warning { background-color: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.45); border-left: 4px solid #f59e0b; color: #fcd34d; padding: 14px 18px; border-radius: 8px; margin-bottom: 24px; font-size: 0.95em; line-height: 1.5; }
-        .dev-warning strong { color: #fbbf24; display: block; margin-bottom: 4px; font-size: 1.02em; }
-        .badge { display: inline-block; background-color: rgba(255, 107, 43, 0.15); color: #ff6b2b; border: 1px solid rgba(255, 107, 43, 0.4); padding: 4px 12px; border-radius: 20px; font-size: 0.85em; font-weight: bold; margin-bottom: 12px; }
-        h1 { margin: 0 0 15px 0; font-size: 2.5em; color: #ffffff; }
-        h2 { color: #ffffff; font-size: 1.3em; margin-top: 28px; margin-bottom: 15px; border-left: 4px solid #ff6b2b; padding-left: 12px; }
-        p, li { line-height: 1.65; color: #b0b3b8; font-size: 1.05em; }
-        ul { padding-left: 20px; } li { margin-bottom: 8px; }
-        .tabs-nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 25px 0 20px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 12px; }
-        .tab-btn { background-color: rgba(255, 255, 255, 0.05); color: #b0b3b8; border: 1px solid rgba(255, 255, 255, 0.08); padding: 8px 16px; border-radius: 8px; font-size: 0.95em; font-weight: bold; cursor: pointer; transition: all 0.2s ease; }
-        .tab-btn:hover { background-color: rgba(255, 255, 255, 0.1); color: #ffffff; }
-        .tab-btn.active { background-color: #ff6b2b; color: #ffffff; border-color: #ff6b2b; }
-        .tab-panel { display: none; animation: fadeUp 0.35s ease-out; }
-        .tab-panel.active { display: block; }
-        .roadmap-box, .info-card { background-color: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 18px 20px; margin-top: 15px; }
-        .roadmap-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
-        .roadmap-item:last-child { border-bottom: none; padding-bottom: 0; }
-        .roadmap-item:first-child { padding-top: 0; }
-        .status-tag { font-size: 0.78em; font-weight: bold; padding: 4px 10px; border-radius: 6px; white-space: nowrap; margin-top: 2px; }
-        .status-wip { background-color: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
-        .status-wip::before { content: "● "; animation: blinkDot 1.5s infinite; }
-        .status-plan { background-color: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.35); }
-        .roadmap-text { color: #d1d5db; font-size: 0.98em; line-height: 1.5; }
-        .wip-gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 16px; padding-top: 16px; border-top: 1px dashed rgba(255, 255, 255, 0.1); }
-        .wip-card { background-color: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; overflow: hidden; }
-        .wip-card img { width: 100%; height: 140px; object-fit: cover; display: block; transition: transform 0.3s ease; }
-        .wip-card img:hover { transform: scale(1.04); }
-        .wip-caption { padding: 8px 12px; font-size: 0.85em; color: #9ca3af; }
-        .screenshots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 15px; }
-        .screenshots img { width: 100%; height: 175px; object-fit: cover; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.1); transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease; }
-        .screenshots img:hover { transform: translateY(-4px) scale(1.02); border-color: #ff6b2b; box-shadow: 0 10px 25px rgba(255, 107, 43, 0.25); }
-        .download-section { margin-top: 35px; padding-top: 25px; border-top: 1px solid rgba(255, 255, 255, 0.08); display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
-        .download-btn { position: relative; overflow: hidden; display: inline-block; padding: 16px 36px; background: linear-gradient(135deg, #ff6b2b 0%, #e04819 100%); color: #ffffff; text-decoration: none; font-weight: bold; font-size: 1.1em; border-radius: 10px; transition: transform 0.2s ease, filter 0.2s ease; animation: pulseGlow 2.2s infinite; }
-        .download-btn::after { content: ""; position: absolute; top: 0; left: -100%; width: 50%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent); transform: skewX(-25deg); animation: shine 3.5s infinite; }
-        .download-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
-        .file-info { font-size: 0.9em; color: #8a8d91; }
-        @media (max-width: 1250px) { .floating-weapon { display: none; } }
-        @media (max-width: 600px) { .screenshots, .wip-gallery { grid-template-columns: 1fr; } .content { padding: 25px 20px; } h1 { font-size: 2em; } }
-    </style>
-</head>
-<body>
-    <img src="gun1.png" alt="" class="floating-weapon weapon-left">
-    <img src="gun2.png" alt="" class="floating-weapon weapon-right">
+	<head>
+		<meta charset="UTF-8">
+			<meta name="viewport" content="width=device-width, initial-scale=1.0">
+				<title>FILEWAR // DEV TERMINAL</title>
+				<style>
+					:root {
+					--accent: #ff5500;
+					--accent-dim: rgba(255, 85, 0, 0.18);
+					--bg-dark: #0a0b0d;
+					--panel-bg: #111317;
+					--border-color: #262a33;
+					--text-main: #e2e5ec;
+					--text-muted: #8b92a1;
+					--mono: 'Consolas', 'Courier New', monospace;
+					}
+					@keyframes fadeSlide { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+					@keyframes blinkDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+					@keyframes floatLeft { 0%, 100% { transform: translateY(0px) rotate(-10deg); } 50% { transform: translateY(-20px) rotate(-4deg); } }
+					@keyframes floatRight { 0%, 100% { transform: translateY(0px) rotate(10deg) scaleX(-1); } 50% { transform: translateY(-20px) rotate(4deg) scaleX(-1); } }
+					@keyframes spinNyam {
+					0% { transform: translateY(0px) rotate(0deg) scale(1); }
+					50% { transform: translateY(-25px) rotate(180deg) scale(1.08); }
+					100% { transform: translateY(0px) rotate(360deg) scale(1); }
+					}
+					* { box-sizing: border-box; }
+					body {
+					background-color: var(--bg-dark);
+					background-image:
+					radial-gradient(circle at 50% 0%, #191d26 0%, #0a0b0d 75%),
+					linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+					linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+					background-size: 100% 100%, 28px 28px, 28px 28px;
+					color: var(--text-main);
+					font-family: 'Segoe UI', Tahoma, sans-serif;
+					margin: 0; padding: 35px 15px; display: flex; justify-content: center; min-height: 100vh;
+					}
+					.floating-item { position: fixed; pointer-events: none; z-index: 0; filter: drop-shadow(0 15px 25px #000); }
+					.weapon-left { bottom: 12%; left: 2%; width: 240px; opacity: 0.25; animation: floatLeft 6s ease-in-out infinite; }
+					.weapon-right { bottom: 16%; right: 2%; width: 240px; opacity: 0.25; animation: floatRight 7s ease-in-out infinite; }
+					.nyam-char { top: 10%; left: 3%; width: 170px; opacity: 0.45; animation: spinNyam 9s linear infinite; }
+					.container {
+					position: relative; z-index: 1; max-width: 800px; width: 100%;
+					background-color: var(--panel-bg);
+					border: 1px solid var(--border-color);
+					border-top: 3px solid var(--accent);
+					box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9);
+					animation: fadeSlide 0.5s ease-out;
+					}
+					.top-bar {
+					display: flex; justify-content: space-between; align-items: center;
+					background: #0d0f12; padding: 8px 20px; border-bottom: 1px solid var(--border-color);
+					font-family: var(--mono); font-size: 0.78em; color: var(--text-muted); letter-spacing: 1px;
+					}
+					.top-bar span.live { color: var(--accent); font-weight: bold; }
+					.banner-wrap { position: relative; border-bottom: 1px solid var(--border-color); }
+					.banner { width: 100%; height: 250px; object-fit: cover; display: block; filter: contrast(1.05); }
+					.banner-tag {
+					position: absolute; bottom: 12px; right: 12px; background: rgba(10, 11, 13, 0.88);
+					border: 1px solid var(--accent); color: var(--accent); font-family: var(--mono);
+					font-size: 0.8em; padding: 4px 10px; font-weight: bold;
+					}
+					.content { padding: 30px 35px 40px; }
+					.dev-warning {
+					background: repeating-linear-gradient(-45deg, rgba(245, 158, 11, 0.08), rgba(245, 158, 11, 0.08) 10px, rgba(0, 0, 0, 0.2) 10px, rgba(0, 0, 0, 0.2) 20px);
+					border: 1px solid rgba(245, 158, 11, 0.5); border-left: 4px solid #f59e0b;
+					color: #fcd34d; padding: 12px 16px; margin-bottom: 24px; font-size: 0.92em; line-height: 1.5;
+					}
+					.dev-warning strong { font-family: var(--mono); color: #fbbf24; display: block; margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.5px; }
+					h1 { margin: 0 0 6px 0; font-size: 2.8em; font-weight: 900; color: #ffffff; letter-spacing: 2px; text-transform: uppercase; line-height: 1; }
+					.sub-code { font-family: var(--mono); color: var(--accent); font-size: 0.85em; margin-bottom: 22px; display: block; }
+					h2 {
+					font-family: var(--mono); color: #ffffff; font-size: 1.15em; text-transform: uppercase; letter-spacing: 1px;
+					margin-top: 28px; margin-bottom: 14px; padding-bottom: 6px; border-bottom: 1px solid var(--border-color);
+					display: flex; align-items: center; gap: 8px;
+					}
+					h2::before { content: "//"; color: var(--accent); font-weight: bold; }
+					p, li { line-height: 1.65; color: #b5bcc9; font-size: 1.02em; }
+					ul { padding-left: 18px; list-style-type: square; }
+					li { margin-bottom: 8px; }
+					li::marker { color: var(--accent); }
+					.tabs-nav { display: flex; gap: 6px; flex-wrap: wrap; margin: 20px 0 24px 0; border-bottom: 2px solid var(--border-color); padding-bottom: 12px; }
+					.tab-btn {
+					background: #171a21; color: var(--text-muted); border: 1px solid var(--border-color);
+					padding: 10px 16px; font-family: var(--mono); font-size: 0.88em; font-weight: bold; text-transform: uppercase;
+					cursor: pointer; transition: 0.15s; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+					}
+					.tab-btn:hover { background: #1f242e; color: #ffffff; border-color: #4b5263; }
+					.tab-btn.active { background: var(--accent); color: #0a0b0d; border-color: var(--accent); }
+					.tab-panel { display: none; animation: fadeSlide 0.25s ease-out; }
+					.tab-panel.active { display: block; }
+					.roadmap-box, .info-card { background: #0d0f13; border: 1px solid var(--border-color); padding: 18px 20px; margin-top: 12px; }
+					.roadmap-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px dashed var(--border-color); }
+					.roadmap-item:last-child { border-bottom: none; padding-bottom: 0; }
+					.roadmap-item:first-child { padding-top: 0; }
+					.status-tag { font-family: var(--mono); font-size: 0.75em; font-weight: bold; padding: 3px 8px; white-space: nowrap; margin-top: 2px; text-transform: uppercase; }
+					.status-wip { background: rgba(16, 185, 129, 0.12); color: #34d399; border: 1px solid #34d399; }
+					.status-wip::before { content: "■ "; animation: blinkDot 1.2s infinite; }
+					.status-plan { background: rgba(59, 130, 246, 0.12); color: #60a5fa; border: 1px solid #60a5fa; }
+					.roadmap-text { color: #d1d5db; font-size: 0.96em; line-height: 1.5; }
+					.wip-gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-color); }
+					.wip-card { background: #14171d; border: 1px solid var(--border-color); }
+					.wip-card img { width: 100%; height: 145px; object-fit: cover; display: block; cursor: zoom-in; }
+					.wip-caption { padding: 8px 10px; font-family: var(--mono); font-size: 0.8em; color: var(--text-muted); border-top: 1px solid var(--border-color); }
+					.screenshots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 14px; }
+					.screenshots img { width: 100%; height: 180px; object-fit: cover; border: 1px solid var(--border-color); cursor: zoom-in; transition: 0.2s; }
+					.screenshots img:hover { border-color: var(--accent); filter: brightness(1.08); }
+					.download-section {
+					margin-top: 35px; padding: 20px; background: #0d0f13; border: 1px solid var(--border-color);
+					border-left: 3px solid var(--accent); display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+					}
+					.download-btn {
+					display: inline-block; padding: 14px 30px; background: var(--accent); color: #0a0b0d;
+					text-decoration: none; font-family: var(--mono); font-weight: 900; font-size: 1.05em; text-transform: uppercase; letter-spacing: 1px;
+					clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+					transition: 0.15s;
+					}
+					.download-btn:hover { background: #ff7733; transform: translateY(-2px); }
+					.file-info { font-family: var(--mono); font-size: 0.85em; color: var(--text-muted); }
+					.lightbox { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.92); z-index: 999; justify-content: center; align-items: center; padding: 20px; cursor: zoom-out; }
+					.lightbox img { max-width: 95%; max-height: 90vh; border: 2px solid var(--accent); }
+					@media (max-width: 1200px) { .floating-item { display: none; } }
+					@media (max-width: 600px) { .screenshots, .wip-gallery { grid-template-columns: 1fr; } .content { padding: 22px 18px; } h1 { font-size: 2.1em; } }
+				</style>
+			</head>
+	<body>
 
-    <div class="container">
-        <img src="banner.jpg" alt="Обложка FileWar" class="banner">
-        <div class="content">
-            <div class="dev-warning">
-                <strong>⚠️ Ранняя версия разработки (Pre-Alpha)</strong>
-                Проект FileWar находится на ранней стадии и еще очень сырой. Разработка идет медленно, поэтому в игре возможны баги, недоработки и отсутствие части контента.
-            </div>
-            <span class="badge">ВЕРСИЯ 1.3.5 • PC (WINDOWS)</span>
-            <h1>FileWar</h1>
+		<!-- === ДЕКОРАТИВНЫЕ ПЕРСОНАЖИ И ПУШКИ ПО БОКАМ (ПОДХВАТЫВАЮТ .png И .jpg) === -->
+		<img id="dec-nyam" alt="" class="floating-item nyam-char">
+			<img id="dec-gun1" alt="" class="floating-item weapon-left">
+				<img id="dec-gun2" alt="" class="floating-item weapon-right">
+					<!-- ========================================================================= -->
 
-            <div class="tabs-nav">
-                <button class="tab-btn active" onclick="openTab(event, 'tab-about')">Об игре</button>
-                <button class="tab-btn" onclick="openTab(event, 'tab-goal')">Цель игры</button>
-                <button class="tab-btn" onclick="openTab(event, 'tab-dev')">В разработке</button>
-                <button class="tab-btn" onclick="openTab(event, 'tab-team')">О нас</button>
-            </div>
+					<div class="container">
+						<div class="top-bar">
+							<span>UNIT // SANDBOX-ENGINE</span>
+							<span class="live">[STATUS: PRE-ALPHA]</span>
+						</div>
 
-            <div id="tab-about" class="tab-panel active">
-                <p>Официальная страница FileWar. Это фановый проект-песочница, который мы делаем на чистом энтузиазме с бюджетом в одну чашку кофе в день.</p>
-                <p>Игра не претендует на строгий реализм и не связана с реальной политикой или странами. Вся техника в проекте — вымышленные концепты по мотивам известных машин (например, модель БТР лишь визуально вдохновлена M113, но не является его точной копией).</p>
-                <h2>Особенности</h2>
-                <ul>
-                    <li>Разнообразный геймплей в формате открытой песочницы</li>
-                    <li>Авторские 3D-модели вымышленной техники и окружения, которые мы делаем сами</li>
-                    <li>Скрипты и код пишутся при помощи ИИ, а вся остальная сборка и идеи — полностью наши</li>
-                </ul>
-            </div>
+						<div class="banner-wrap">
+							<img id="main-banner" alt="Обложка" class="banner">
 
-            <div id="tab-goal" class="tab-panel">
-                <h2>Цель FileWar</h2>
-                <div class="info-card">
-                    <p>FileWar — это свободная песочница для веселья и экспериментов. Здесь можно свободно кататься, тестировать технику, устраивать заварушки и развлекаться без жестких рамок и ограничений.</p>
-                </div>
-            </div>
 
-            <div id="tab-dev" class="tab-panel">
-                <h2>Сейчас в разработке</h2>
-                <div class="roadmap-box">
-                    <div class="roadmap-item">
-                        <span class="status-tag status-wip">В работе</span>
-                        <div class="roadmap-text">Физика, система бронирования и модульность транспорта (активно пилим это прямо сейчас).</div>
-                    </div>
-                    <div class="roadmap-item">
-                        <span class="status-tag status-plan">В планах</span>
-                        <div class="roadmap-text">Новые локации, звуковое сопровождение, оптимизация и расширение парка техники.</div>
-                    </div>
-                    <div class="wip-gallery" id="wip-container"></div>
-                </div>
-            </div>
+								<!-- === 1. ВЕРСИЯ ИГРЫ (МЕНЯТЬ ТУТ) === -->
+								<div class="banner-tag">BUILD v1.4 // WIN64</div>
+								<!-- ===================================== -->
 
-            <div id="tab-team" class="tab-panel">
-                <h2>О нас</h2>
-                <div class="info-card">
-                    <p>Независимый проект, создаваемый двумя энтузиастами — мной и моим другом — с бюджетом в одну чашку кофе в день.</p>
-                    <p>Делаем игру после уроков в свободное время. Если проект зайдет игрокам и станет хоть немного известным, в будущем планируем доработать его и выйти в Steam.</p>
-                </div>
-            </div>
 
-            <h2>Скриншоты</h2>
-            <div class="screenshots" id="screens-container"></div>
+							</div>
 
-            <div class="download-section">
-                <a href="https://drive.google.com/drive/folders/10lbqm5P8RVKw3DwhbM5Up8gs0LkAzVHf" class="download-btn" target="_blank">Скачать билд (Google Диск)</a>
-                <span class="file-info">Версия 1.3.5 • Запуск через My project.exe</span>
-            </div>
-        </div>
+						<div class="content">
+							<div class="dev-warning">
+								<strong>[!] ВНИМАНИЕ: РАННЯЯ СБОРКА</strong>
+								Проект сырой и создается в медленном темпе — возможны баги, недоработки и отсутствие части контента.
+							</div>
+
+							<h1>FileWar</h1>
+							<span class="sub-code">> INDIE VEHICLE & COMBAT SANDBOX</span>
+
+							<div class="tabs-nav">
+								<button class="tab-btn active" onclick="openTab(event, 'tab-about')">[01] Об игре</button>
+								<button class="tab-btn" onclick="openTab(event, 'tab-goal')">[02] Цель игры</button>
+								<button class="tab-btn" onclick="openTab(event, 'tab-dev')">[03] В разработке</button>
+								<button class="tab-btn" onclick="openTab(event, 'tab-team')">[04] О нас</button>
+							</div>
+
+
+							<!-- === 2. ВКЛАДКА «ОБ ИГРЕ» (МЕНЯТЬ ТУТ) === -->
+							<div id="tab-about" class="tab-panel active">
+								<p>Фановая открытая песочница, которую мы делаем на чистом энтузиазме с бюджетом в чашку кофе в день. Скрипты и код пишутся с помощью ИИ, а все 3D-модели техники, локации и идеи — полностью наши.</p>
+								<p>Проект вне политики и не претендует на строгий реализм — вся техника представляет собой вымышленные концепты по мотивам известных машин.</p>
+								<h2>Что нового в обновлении</h2>
+								<ul>
+									<li>Завершена модель БТР по мотивам M113 — уже доступна в игре</li>
+									<li>
+										Полный ремодель крупнокалиберной снайперской винтовки <strong>LSSR (Long Shot Sniper Rifle, 12.7 мм)</strong> с новыми анимациями перезарядки и взведения затвора
+									</li>
+								</ul>
+							</div>
+							<!-- ========================================== -->
+
+
+							<!-- === 3. ВКЛАДКА «ЦЕЛЬ ИГРЫ» (МЕНЯТЬ ТУТ) === -->
+							<div id="tab-goal" class="tab-panel">
+								<h2>Цель FileWar</h2>
+								<div class="info-card">
+									<p>Свободная песочница для тестов, покатушек, экспериментов с техникой и веселых заварушек без жестких правил.</p>
+								</div>
+							</div>
+							<!-- ============================================ -->
+
+
+							<!-- === 4. ВКЛАДКА «В РАЗРАБОТКЕ» (МЕНЯТЬ ТУТ) === -->
+							<div id="tab-dev" class="tab-panel">
+								<h2>Журнал разработки</h2>
+								<div class="roadmap-box">
+									<div class="roadmap-item">
+										<span class="status-tag status-wip">В работе</span>
+										<div class="roadmap-text">Моделирование FPV-дронов, расширение парка техники и доработка физики.</div>
+									</div>
+									<div class="roadmap-item">
+										<span class="status-tag status-plan">В планах</span>
+										<div class="roadmap-text">Артиллерия, минометы, модульность, новые локации, звуки и эффекты, а в будущем — более крупная бронетехника.</div>
+									</div>
+									<div class="wip-gallery" id="wip-container"></div>
+								</div>
+							</div>
+							<!-- ============================================== -->
+
+
+							<!-- === 5. ВКЛАДКА «О НАС» (МЕНЯТЬ ТУТ) === -->
+							<div id="tab-team" class="tab-panel">
+								<h2>Команда проекта</h2>
+								<div class="info-card">
+									<p>Независимый проект двух друзей-энтузиастов с бюджетом в одну чашку кофе в день.</p>
+									<p>Делаем игру после уроков в свободное время. Если проект зайдет игрокам, в будущем планируем доработать его и выйти в Steam.</p>
+								</div>
+							</div>
+							<!-- ======================================== -->
+
+
+							<h2>Скриншоты</h2>
+							<div class="screenshots" id="screens-container"></div>
+
+
+							<!-- === 6. ССЫЛКА НА СКАЧИВАНИЕ БИЛДА (МЕНЯТЬ ТУТ) === -->
+							<div class="download-section">
+								<div>
+									<div style="font-weight:bold; color:#fff; margin-bottom:4px;">АКТУАЛЬНЫЙ БИЛД ИГРЫ</div>
+									<span class="file-info">Формат: Архив / Папка • Запуск через .exe</span>
+								</div>
+								<a href="https://drive.google.com/drive/folders/10lbqm5P8RVKw3DwhbM5Up8gs0LkAzVHf" class="download-btn" target="_blank">Скачать [v1.4]</a>
+							</div>
+							<!-- ================================================== -->
+
+
+						</div>
+					</div>
+
+					<div class="lightbox" id="lightbox" onclick="this.style.display='none'">
+						<img id="lightbox-img" src="" alt="">
     </div>
 
-    <script>
-        const mainScreens = ["screen1.jpg", "screen2.jpg", "screen3.jpg", "screen4.jpg", "screen5.jpg"];
-        const wipItems = [
-            { img: "wip1.jpg", text: "В разработке: прототип по мотивам M113" },
-            { img: "wip2.jpg", text: "В разработке: прототип по мотивам M113" }
-        ];
+					<script>
+
+
+						// === 7. СПИСОК ОСНОВНЫХ СКРИНШОТОВ (ЛЮБОЙ ФОРМАТ: .jpg, .png, .webp) ===
+						const mainScreens = [
+						"screen1",
+						"screen2",
+						"screen3",
+						"screen4",
+						"screen5",
+						"screen6",
+						"screen7"
+						];
+
+
+						// === 8. СКРИНШОТЫ И ПОДПИСИ В РАЗДЕЛЕ «В РАЗРАБОТКЕ» (ЛЮБОЙ ФОРМАТ) ===
+						const wipItems = [
+						{ img: "wip1", text: "WIP // Модель FPV-дрона вар 1" },
+						{ img: "wip2", text: "WIP // Модель FPV-дрона вар 2" }
+						];
+
+
+						// Универсальный загрузчик картинок (.png -> .jpg -> .webp)
+						function bindSmartSrc(imgEl, name) {
+						if (name.includes('.')) {
+						imgEl.src = name;
+						return;
+						}
+						const exts = ['.png', '.jpg', '.webp', '.PNG', '.JPG'];
+						let i = 0;
+						imgEl.src = name + exts[i];
+						imgEl.onerror = function() {
+						i++;
+						if (i < exts.length) {
+                    this.src = name + exts[i];
+                } else {
+                    this.onerror = null;
+                }
+            };
+        }
+
+        // Подключаем обложку и летающий декор в любом формате
+        bindSmartSrc(document.getElementById('main-banner'), 'banner');
+        bindSmartSrc(document.getElementById('dec-nyam'), 'nyam');
+        bindSmartSrc(document.getElementById('dec-gun1'), 'gun1');
+        bindSmartSrc(document.getElementById('dec-gun2'), 'gun2');
+
+        function createSmartImg(name) {
+            const img = document.createElement('img');
+            img.alt = "";
+            img.onclick = () => zoomImg(img.src);
+            bindSmartSrc(img, name);
+            return img;
+        }
 
         const scBox = document.getElementById('screens-container');
-        mainScreens.forEach(src => { scBox.innerHTML += `<img src="${src}" alt="">`; });
+        mainScreens.forEach(name => scBox.appendChild(createSmartImg(name)));
         if (mainScreens.length % 2 !== 0 && scBox.lastElementChild) {
-            scBox.lastElementChild.style.gridColumn = "span 2";
-            scBox.lastElementChild.style.height = "240px";
-        }
+						scBox.lastElementChild.style.gridColumn = "span 2";
+						scBox.lastElementChild.style.height = "250px";
+						}
 
-        const wipBox = document.getElementById('wip-container');
-        wipItems.forEach(item => {
-            wipBox.innerHTML += `<div class="wip-card"><img src="${item.img}" alt=""><div class="wip-caption">${item.text}</div></div>`;
-        });
+						const wipBox = document.getElementById('wip-container');
+						wipItems.forEach(item => {
+						const card = document.createElement('div');
+						card.className = 'wip-card';
+						card.appendChild(createSmartImg(item.img));
+						const cap = document.createElement('div');
+						cap.className = 'wip-caption';
+						cap.textContent = item.text;
+						card.appendChild(cap);
+						wipBox.appendChild(card);
+						});
 
-        function openTab(evt, id) {
-            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            document.getElementById(id).classList.add('active');
-            evt.currentTarget.classList.add('active');
-        }
-    </script>
-</body>
+						function zoomImg(src) {
+						document.getElementById('lightbox-img').src = src;
+						document.getElementById('lightbox').style.display = 'flex';
+						}
+
+						function openTab(evt, id) {
+						document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+						document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+						document.getElementById(id).classList.add('active');
+						evt.currentTarget.classList.add('active');
+						}
+					</script>
+				</body>
 </html>
